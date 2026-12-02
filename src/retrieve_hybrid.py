@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from rank_bm25 import BM25Okapi
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import CrossEncoder, SentenceTransformer
 
 from ingest_corpus import load_chunks
 from reciprocal_rank_fusion import reciprocal_rank_fusion
@@ -32,6 +32,8 @@ def main() -> None:
     )
     print(f"Corpus embedding shape: {corpus_embeddings.shape}")
 
+    reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2")
+
     evaluation_path = (
         project_root / "data" / "evaluation" / "retrieval_queries.json"
     )
@@ -43,7 +45,7 @@ def main() -> None:
 
     k_values = (1, 3)
     candidate_k = len(records)
-    method_names = ("BM25", "Dense", "Hybrid")
+    method_names = ("BM25", "Dense", "Hybrid", "Reranked")
     recall_totals = {
         method: {k: 0.0 for k in k_values}
         for method in method_names
@@ -68,6 +70,24 @@ def main() -> None:
             reverse=True,
         )[:candidate_k]
 
+        # Rerank unique candidates from both first-stage retrievers.
+        candidate_records = []
+        seen_chunk_ids = set()
+
+        for record, _ in [*bm25_results[:3], *dense_results[:3]]:
+            if record.chunk_id not in seen_chunk_ids:
+                seen_chunk_ids.add(record.chunk_id)
+                candidate_records.append(record)
+
+        reranker_scores = reranker.predict(
+            [(query, record.text) for record in candidate_records]
+        )
+        reranked_results = sorted(
+            zip(candidate_records, reranker_scores, strict=True),
+            key=lambda result: result[1],
+            reverse=True,
+        )
+
         # RRF combines ranks, not the differently scaled BM25 and cosine scores.
         hybrid_results = reciprocal_rank_fusion(
             [
@@ -80,6 +100,7 @@ def main() -> None:
             "BM25": [record for record, _ in bm25_results],
             "Dense": [record for record, _ in dense_results],
             "Hybrid": [record for record, _ in hybrid_results],
+            "Reranked": [record for record, _ in reranked_results],
         }
 
         print(f"\nQuery: {query}")
@@ -97,9 +118,10 @@ def main() -> None:
 
             print(
                 f"Recall@{k}: "
-                f"BM25 {query_recalls['BM25']:.2f} | "
-                f"Dense {query_recalls['Dense']:.2f} | "
-                f"Hybrid {query_recalls['Hybrid']:.2f}"
+                + " | ".join(
+                    f"{method} {query_recalls[method]:.2f}"
+                    for method in method_names
+                )
             )
 
     print("\nAverage source-level recall:")
@@ -110,9 +132,10 @@ def main() -> None:
         }
         print(
             f"Recall@{k}: "
-            f"BM25 {averages['BM25']:.2f} | "
-            f"Dense {averages['Dense']:.2f} | "
-            f"Hybrid {averages['Hybrid']:.2f}"
+            + " | ".join(
+                f"{method} {averages[method]:.2f}"
+                for method in method_names
+            )
         )
 
 
