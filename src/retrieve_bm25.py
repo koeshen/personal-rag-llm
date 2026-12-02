@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ingest_corpus import ChunkRecord, load_chunks
 from rank_bm25 import BM25Okapi
+from retrieval_metrics import recall_at_k
 
 
 def tokenize(text: str) -> list[str]:
@@ -36,23 +37,6 @@ def rank_chunks(
     return ranked_results[:top_k]
 
 
-def recall_at_k(
-    ranked_results: list[tuple[ChunkRecord, float]],
-    relevant_sources: set[str],
-    k: int,
-) -> float:
-    """Calculate the fraction of relevant sources found in the top k chunks."""
-    if k <= 0:
-        raise ValueError("k must be greater than zero")
-    if not relevant_sources:
-        raise ValueError("Each evaluation query needs a relevant source")
-
-    # A source counts once even if multiple overlapping chunks come from it.
-    retrieved_sources = {
-        record.source for record, _ in ranked_results[:k]
-    }
-    return len(retrieved_sources & relevant_sources) / len(relevant_sources)
-
 
 def main() -> None:
     """Run the labeled queries and report source-level Recall@k."""
@@ -63,7 +47,8 @@ def main() -> None:
         raise ValueError("The demo corpus contains no non-empty chunks")
 
     tokenized_corpus = [tokenize(record.text) for record in records]
-    print(f"Loaded {len(records)} chunks from {len(tokenized_corpus)} documents")
+    document_count = len({record.source for record in records})
+    print(f"Loaded {len(records)} chunks from {document_count} documents")
     bm25 = BM25Okapi(tokenized_corpus)
 
     evaluation_path = (
@@ -93,7 +78,11 @@ def main() -> None:
             print(f"{score:.3f} | {record.chunk_id} | {record.source}")
 
         for k in k_values:
-            score = recall_at_k(ranked_results, relevant_sources, k)
+            score = recall_at_k(
+                [record.source for record, _ in ranked_results],
+                relevant_sources,
+                k,
+            )
             recall_totals[k] += score
             print(f"Recall@{k}: {score:.2f}")
 

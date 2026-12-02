@@ -10,5 +10,9 @@
   {
     "query": "What does Recall at k measure for relevant passages?",
     "relevant_sources": ["evaluation.txt"]
-  }
+  },
+  {
+    "query": "How can related ideas be compared mathematically?",
+    "relevant_sources": ["embeddings.txt"]
+}
 ]
