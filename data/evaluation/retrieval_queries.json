@@ -1,0 +1,14 @@
+[
+  {
+    "query": "What does an embedding model convert text into?",
+    "relevant_sources": ["embeddings.txt"]
+  },
+  {
+    "query": "If chunks are too small, why might they lose context?",
+    "relevant_sources": ["chunking.txt"]
+  },
+  {
+    "query": "What does Recall at k measure for relevant passages?",
+    "relevant_sources": ["evaluation.txt"]
+  }
+]

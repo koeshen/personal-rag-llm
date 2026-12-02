@@ -1,0 +1,1 @@
+A retrieval test set pairs sample questions with relevant passages. Recall at k measures how often relevant passages appear among the top k results. Retrieval should be evaluated on queries it did not use for tuning.

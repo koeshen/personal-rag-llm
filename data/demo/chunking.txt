@@ -1,0 +1,1 @@
+Chunking divides a long document into smaller passages. Smaller passages can make retrieval more precise. If chunks are too small, they may lose the context needed to answer a question.
