@@ -1,0 +1,1 @@
+An embedding model converts text into a numerical vector. Similar meanings may map to nearby vectors. Vector similarity is a signal for retrieval, not proof that a passage is correct.
