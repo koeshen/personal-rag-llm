@@ -1,0 +1,14 @@
+[
+  {
+    "id": "known-embedding",
+    "query": "How can related ideas be compared mathematically?",
+    "answerable": true,
+    "relevant_sources": ["embeddings.txt"]
+  },
+  {
+    "id": "unknown-model-weight",
+    "query": "What is the exact weight of the embedding model?",
+    "answerable": false,
+    "relevant_sources": []
+  }
+]
