@@ -11,6 +11,11 @@ from reciprocal_rank_fusion import reciprocal_rank_fusion
 from retrieval_metrics import recall_at_k
 from retrieve_bm25 import rank_chunks, tokenize
 
+from context_builder import build_context
+from citation_checks import citations_reference_context
+
+from ollama_generation import generate_answer
+
 
 def main() -> None:
     """Evaluate the three retrieval methods on the labeled queries."""
@@ -107,6 +112,16 @@ def main() -> None:
         for method in method_names:
             top_ids = [record.chunk_id for record in ranked_chunks[method][:3]]
             print(f"{method} top 3: {', '.join(top_ids)}")
+
+        # Preview the evidence that a later generation step could receive.
+        context = build_context(ranked_chunks["Reranked"][:3], max_chunks=3)
+        print("\nEvidence context preview:")
+        print(context)
+        answer = generate_answer(query, context)
+        print(f"\nGenerated answer: {answer}")
+
+        citation_labels_valid = citations_reference_context(answer, context)
+        print(f"Citations reference evidence labels: {citation_labels_valid}")
 
         for k in k_values:
             query_recalls = {}
