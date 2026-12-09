@@ -12,6 +12,9 @@ from retrieval_metrics import recall_at_k
 from retrieve_bm25 import rank_chunks, tokenize
 
 from context_builder import build_context
+from citation_checks import citations_reference_context
+
+from ollama_generation import generate_answer
 
 
 def main() -> None:
@@ -114,6 +117,11 @@ def main() -> None:
         context = build_context(ranked_chunks["Reranked"][:3], max_chunks=3)
         print("\nEvidence context preview:")
         print(context)
+        answer = generate_answer(query, context)
+        print(f"\nGenerated answer: {answer}")
+
+        citation_labels_valid = citations_reference_context(answer, context)
+        print(f"Citations reference evidence labels: {citation_labels_valid}")
 
         for k in k_values:
             query_recalls = {}

@@ -71,8 +71,7 @@ def generate_answer(query: str, context: str) -> str:
 
 
 def main() -> None:
-    """Try one question against synthetic, labeled evidence."""
-    query = "How can related ideas be compared mathematically?"
+    """Compare an answerable question with one unsupported by the evidence."""
     context = """\
 [embeddings-001] Source: embeddings.txt
 An embedding model converts text into a numerical vector.
@@ -81,9 +80,15 @@ An embedding model converts text into a numerical vector.
 Similar meanings may map to nearby vectors. Vector similarity is a signal
 for retrieval, not proof that a passage is correct."""
 
-    print(f"Question: {query}\n")
-    print("Answer:")
-    print(generate_answer(query, context))
+    queries = [
+        "How can related ideas be compared mathematically?",
+        "What is the exact weight of the embedding model?",
+    ]
+
+    for query in queries:
+        print(f"\nQuestion: {query}")
+        print("Answer:")
+        print(generate_answer(query, context))
 
 
 if __name__ == "__main__":
