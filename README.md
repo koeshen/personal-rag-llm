@@ -174,11 +174,12 @@ know based on the provided sources.
 Prompt instructions encourage citations and grounded answers, but the model
 can still make mistakes. Check that each cited chunk was actually provided,
 that it supports the claim, and that unsupported questions are handled
-appropriately. `src/citation_checks.py` provides a small automated check that
-cited chunk IDs appear in the supplied context. Its unit tests cover valid,
-unknown, and missing citation labels. This check does not establish that the
-passage supports the claim; that still needs a semantic review. Retrieval
-Recall@k does not measure answer correctness or citation faithfulness.
+appropriately. `src/citation_checks.py` provides a small automated check that cited chunk IDs
+appear in the supplied context. The integrated run reports `True` for each
+answer in the current demo. Its unit tests also cover unknown and missing
+citation labels. This check does not establish that the passage supports the
+claim; that still needs a semantic review. Retrieval Recall@k does not measure
+answer correctness or citation faithfulness.
 
 ## Evaluation
 
